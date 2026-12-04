@@ -1,0 +1,24 @@
+-- Run once in Supabase SQL editor. Create owner in Authentication first.
+create table public.owners (id uuid primary key references auth.users(id));
+create function public.is_owner() returns boolean language sql stable security definer set search_path='' as $$ select exists(select 1 from public.owners where id=auth.uid()) $$;
+create table public.products(id text primary key, payload jsonb not null, stock integer not null check(stock>=0), active boolean not null default false);
+create table public.costs(product_id text primary key references public.products(id), cost numeric not null check(cost>=0));
+alter table public.costs enable row level security;
+create policy costs_owner on public.costs for all to authenticated using(public.is_owner()) with check(public.is_owner());
+create table public.sales(id bigint generated always as identity primary key, product_id text references public.products(id), quantity integer not null check(quantity>0), amount numeric not null, cost numeric not null, method text not null, created_at timestamptz default now());
+create table public.expenses(id bigint generated always as identity primary key, description text not null, amount numeric not null check(amount>0), created_at timestamptz default now());
+alter table public.owners enable row level security;
+alter table public.products enable row level security;
+alter table public.sales enable row level security;
+alter table public.expenses enable row level security;
+create policy catalog on public.products for select using(active or public.is_owner());
+create policy manage_products on public.products for all to authenticated using(public.is_owner()) with check(public.is_owner());
+create policy sales_owner on public.sales for select to authenticated using(public.is_owner());
+create policy expenses_owner on public.expenses for all to authenticated using(public.is_owner()) with check(public.is_owner());
+create function public.record_sale(pid text, qty integer, payment text) returns void language plpgsql security definer set search_path='' as $$ declare p public.products; begin if not public.is_owner() then raise exception 'No autorizado'; end if; select * into p from public.products where id=pid for update; if not found or qty is null or qty<=0 or p.stock<qty then raise exception 'Stock insuficiente'; end if; insert into public.sales(product_id,quantity,amount,cost,method) values(pid,qty,qty*(p.payload->>'price')::numeric,qty*coalesce((select cost from public.costs where product_id=pid),0),payment); update public.products set stock=stock-qty where id=pid; end $$;
+revoke all on function public.record_sale(text,integer,text) from public;
+grant execute on function public.record_sale(text,integer,text) to authenticated;
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types) values('alexa-media','alexa-media',true,20971520,array['image/jpeg','image/png','image/webp','video/mp4']);
+create policy media_read on storage.objects for select using(bucket_id='alexa-media');
+create policy media_write on storage.objects for all to authenticated using(bucket_id='alexa-media' and public.is_owner()) with check(bucket_id='alexa-media' and public.is_owner());
+-- IMPORTANT: insert owner UUID manually: insert into public.owners values ('UUID');

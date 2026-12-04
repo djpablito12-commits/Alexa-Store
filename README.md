@@ -1,31 +1,10 @@
-# ALEXA — Tienda de moda femenina
-Rediseño visual con Next.js App Router + TypeScript. Incluye portada, páginas por categoría, búsqueda, filtros y carrito lateral compartido.
+# Actualización V5.1 — proyecto Supabase existente
+No volver a ejecutar supabase/setup.sql: las tablas ya existen. El archivo .env.local contiene únicamente la URL y clave publicable; configurar las mismas variables en Vercel. Se mantiene el diseño original y se limita explícitamente el payload público a los campos permitidos. El guardado de producto y costo sigue siendo de dos operaciones, no atómico. Verificar permisos efectivos, funciones y pruebas antes de publicar. No se ejecutó build ni prueba real en esta actualización.
 
-## Ejecutar
-1. Abrir esta carpeta en Visual Studio Code.
-2. En la terminal ejecutar `npm install`.
-3. Ejecutar `npm run dev`.
-4. Abrir http://localhost:3000.
-
-## Rutas
-- `/` inicio.
-- `/categoria/deportiva`
-- `/categoria/elegante-sport`
-- `/categoria/invierno`
-- `/categoria/verano`
-- `/producto/[slug]` detalle de cada producto, con selección de talle, color y cantidad.
-- `/ofertas`
-- `/buscar?q=top`
-- `/admin` (maqueta, no publicar como administración hasta añadir autenticación).
-
-## Datos
-Los productos actuales son de demostración. Reemplazar las fotos, descripciones, precios y stock con datos reales antes de vender. El carrito funciona en memoria mientras el usuario navega por la web y prepara el pedido de WhatsApp. En esta etapa aún no descuenta stock ni guarda pedidos en Supabase.
-
-## WhatsApp
-El número de destino está configurado como `5493424863875` en `.env.example`; copiar a `.env.local` si se desea configurarlo mediante variable de entorno.
-
-## Próxima etapa
-Conectar Supabase, crear login real de administrador, CRUD de productos, imágenes, variantes, stock, promociones, temporadas y pedidos. Configurar RLS antes de publicar el panel.
-
-## V4
-Carrusel principal, logo transparente, 16 productos de demostración, talles S–XXL, WhatsApp flotante y redes sociales. Los productos, precios, stock y fotografías son ilustrativos: verificar antes de publicar. Configurar NEXT_PUBLIC_INSTAGRAM_URL y NEXT_PUBLIC_FACEBOOK_URL en .env.local o Vercel para activar los iconos. Las imágenes externas requieren conexión a Internet.
+# ALEXA V5 — base de gestión comercial
+1. Crear proyecto Supabase. Crear usuario propietario en Authentication > Users (no habilitar registro público). Ejecutar supabase/setup.sql una sola vez en SQL Editor. Insertar UUID del propietario en public.owners como indica el SQL.
+2. Copiar .env.example a .env.local y completar URL y clave pública anon de Supabase (nunca service_role), contacto y redes. Configurar las mismas variables en Vercel.
+3. npm install; npm run dev; abrir /admin. Crear productos reales, cargar fotos, videos y medidas; publicar. El catálogo comienza vacío deliberadamente.
+4. npm run build antes de desplegar. Probar acceso no autorizado, venta con stock insuficiente, carga de archivos y visualización móvil.
+## Alcance y pendientes
+Stock total por producto, no por variante. Ventas cobradas y gastos manuales; resultado estimado acumulado, no contabilidad fiscal. Archivo reversible, no borrado de historial. Las fotos quitadas del catálogo permanecen en Storage. No incluye checkout integrado, confirmación automática de pagos, pedidos, proveedores, caja por turno, exportación, edición de banners, roles de vendedores, auditoría, facturación ARCA ni formulario legal de arrepentimiento completo. No lanzar comercialmente hasta completar estos módulos, datos fiscales, políticas y pruebas. No se ha probado contra una instancia Supabase real. La clave pública es segura únicamente con RLS correctamente configurado. Mantener copias de seguridad.

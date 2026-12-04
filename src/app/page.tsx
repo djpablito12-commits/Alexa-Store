@@ -1,7 +1,9 @@
+"use client";
+import {useCatalog} from "@/lib/catalog";
 import {HeroCarousel} from "@/components/home/HeroCarousel";
 import Link from "next/link";
 import { ProductGrid } from "@/components/products/ProductGrid";
-import { demoProducts } from "@/data/products";
+
 
 const categoryImages = [
   ["Deportiva","/categoria/deportiva","https://images.unsplash.com/photo-1518310383802-640c2de311b2?w=700&q=85"],
@@ -10,7 +12,7 @@ const categoryImages = [
   ["Verano","/categoria/verano","https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=700&q=85"]
 ];
 
-export default function HomePage(){
+export default function HomePage(){ const demoProducts=useCatalog();
   return <main>
     <HeroCarousel />
     <section className="section" id="categorias"><div className="section-heading"><span>Encontrá tu estilo</span><div className="heading-rule"><h2>Categorías</h2></div></div>
